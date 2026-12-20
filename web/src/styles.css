@@ -1,0 +1,308 @@
+/* ============================================================================================
+   Diseño «Cristal»: minimalismo de ALTO CONTRASTE + vidrio líquido solo en lo que flota.
+   Lo que muestra datos (tablas, formularios, tarjetas) es sólido: blanco sobre gris muy claro y texto casi negro.
+   El vidrio se reserva para lo que flota (menú lateral, ventanas modales, avisos). El rubí de la marca es para la
+   acción principal. Las variables de abajo son el único lugar donde viven los colores.
+   ============================================================================================ */
+:root {
+  --fondo: #f4f2f2;
+  --tarjeta: #ffffff;
+  --borde: #e1dada;
+  --texto: #141012;
+  --suave: #5a5052;
+  --tenue: #9a9092;
+  --primario: #d91b24;
+  --tinta: #141012;
+  --ok: #16a34a;
+  --aviso: #d97706;
+  --error: #dc2626;
+  --azul: #2563eb;
+
+  --vidrio-borde: rgba(255, 255, 255, 0.9);
+  --vidrio-aro: rgba(20, 16, 18, 0.09);
+  --vidrio-sombra: 0 16px 44px -10px rgba(20, 16, 18, 0.24);
+  --radio: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font: 14px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
+  /* Halos suaves de color: son lo que el vidrio «refracta» */
+  background:
+    radial-gradient(900px 620px at 2% -8%, rgba(217, 27, 36, 0.15), transparent 62%),
+    radial-gradient(820px 580px at 100% -4%, rgba(92, 112, 255, 0.17), transparent 62%),
+    radial-gradient(900px 700px at 92% 108%, rgba(255, 150, 80, 0.2), transparent 62%),
+    var(--fondo);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------- Vidrio ---------- */
+.vidrio {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.48));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: 0 0 0 1px var(--vidrio-aro), inset 0 1px 0 rgba(255, 255, 255, 0.95), var(--vidrio-sombra);
+}
+
+/* Paneles con mucho contenido (ventanas modales): vidrio más opaco para no perder legibilidad */
+.vidrio-denso {
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: 0 0 0 1px var(--vidrio-aro), inset 0 1px 0 rgba(255, 255, 255, 0.95), var(--vidrio-sombra);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio,
+  .vidrio-denso {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--tarjeta);
+  }
+}
+
+/* ---------- Superficies de datos (sólidas) ---------- */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 1px 2px rgba(20, 16, 18, 0.12);
+}
+
+/* ---------- Botones y campos ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto);
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, filter 0.15s;
+}
+.btn:hover:not(:disabled) {
+  border-color: rgba(20, 16, 18, 0.45);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primario {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(180deg, #ea4650, #c4161e);
+  box-shadow: 0 8px 20px -6px rgba(217, 27, 36, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn-primario:hover:not(:disabled) {
+  border-color: transparent;
+  filter: brightness(1.1);
+}
+.btn-oscuro {
+  color: #fff;
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+.btn-peligro {
+  color: var(--error);
+}
+.btn-peligro:hover:not(:disabled) {
+  border-color: var(--error);
+  background: rgba(220, 38, 38, 0.08);
+}
+.btn-chico {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.campo > span,
+.etiqueta {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+.input {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--texto);
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus {
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(217, 27, 36, 0.18);
+}
+
+/* ---------- Tabla ---------- */
+.tabla-envoltorio {
+  overflow: auto;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tabla th {
+  position: sticky;
+  top: 0;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--suave);
+  background: var(--tarjeta);
+  border-bottom: 1px solid var(--borde);
+}
+.tabla td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(225, 218, 218, 0.7);
+  vertical-align: middle;
+}
+.tabla tbody tr:hover {
+  background: rgba(217, 27, 36, 0.04);
+}
+.vacio {
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--suave);
+}
+
+/* ---------- Estado de una visita: píldora con punto de color ---------- */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+}
+.pildora::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.est-PENDIENTE {
+  --c: #d97706;
+}
+.est-EN_CURSO {
+  --c: #504141;
+}
+.est-REALIZADA {
+  --c: #16a34a;
+}
+.est-NO_REALIZADA {
+  --c: #761f21;
+}
+.est-POR_REVISAR {
+  --c: #ea580c;
+}
+
+/* ---------- Ventana modal ---------- */
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 16, 18, 0.4);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 28px;
+}
+.modal h2 {
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+}
+.formulario {
+  display: grid;
+  gap: 12px;
+}
+.fila-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.error-texto {
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .fila-2 {
+    grid-template-columns: 1fr;
+  }
+}

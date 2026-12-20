@@ -1,0 +1,23 @@
+.cabecera { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.sub { margin: 2px 0 0; color: var(--suave); }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border-radius: 20px; }
+
+.lista { overflow: hidden; }
+.codigo { margin-left: 8px; font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 12px; color: var(--tenue); }
+.acciones-fila { white-space: nowrap; text-align: right; }
+.acciones-fila .btn + .btn { margin-left: 6px; }
+.pie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--borde); color: var(--suave); font-size: 12px; }
+.paginacion { display: flex; align-items: center; gap: 10px; }
+
+/* Selector segmentado (Un día / Rango): la opción activa se invierte, negro sobre blanco */
+.segmentado { display: inline-flex; gap: 2px; padding: 4px; margin-bottom: 14px; background: rgba(20, 16, 18, 0.06); border-radius: 999px; }
+.segmentado button { padding: 5px 14px; font: inherit; font-weight: 600; color: var(--suave); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.segmentado button[aria-pressed='true'] { color: #fff; background: var(--tinta); }
+
+.ayuda { margin: 0; font-size: 12px; color: var(--suave); }
+.suave { color: var(--suave); font-weight: 400; }
+.previa { padding: 12px 14px; border-radius: 14px; background: rgba(37, 99, 235, 0.07); border: 1px solid rgba(37, 99, 235, 0.25); }
+.previa p { margin: 0 0 4px; }
+.conflictos { color: var(--aviso); }
+.previa ul { margin: 6px 0 0; padding-left: 18px; max-height: 130px; overflow: auto; font-size: 12px; color: var(--suave); }

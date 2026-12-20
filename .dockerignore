@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+web/.angular/
+**/logs/
+**/App_Data/
+.git/
+.github/
+tests/
+docs/
+.env
+*.md

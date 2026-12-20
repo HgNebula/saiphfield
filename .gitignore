@@ -1,0 +1,23 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+*.log
+
+## Secretos y configuración local (nunca al repositorio)
+appsettings.Domicilio.json
+*.pfx
+.env
+
+## Angular (cuando exista el frontend)
+node_modules/
+dist/
+.angular/
+
+## Fotos y registros generados al ejecutar
+App_Data/
+logs/

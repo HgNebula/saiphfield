@@ -1,0 +1,211 @@
+<header class="cabecera">
+  <div>
+    <h1>Asignación de rutas</h1>
+    <p class="sub">Qué técnico visita qué domicilio, y cuándo.</p>
+  </div>
+  <button class="btn btn-primario" (click)="abrirNueva()">+ Nueva asignación</button>
+</header>
+
+<form class="vidrio filtros" (ngSubmit)="cargar(1)">
+  <label class="campo">
+    <span>Desde</span>
+    <input class="input" type="date" name="desde" [(ngModel)]="desde" />
+  </label>
+  <label class="campo">
+    <span>Hasta</span>
+    <input class="input" type="date" name="hasta" [(ngModel)]="hasta" />
+  </label>
+  <button class="btn btn-oscuro" type="submit" [disabled]="cargando()">Filtrar</button>
+</form>
+
+<section class="tarjeta lista">
+  <div class="tabla-envoltorio">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Técnico</th>
+          <th>Domicilio</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (plan of datos()?.items; track plan.planId) {
+          <tr>
+            <td>{{ fechaCorta(plan.fechaPlaneada) }}</td>
+            <td>{{ plan.tecnicoNombre }}</td>
+            <td>
+              <b>{{ plan.domicilioNombre }}</b>
+              <span class="codigo">{{ plan.domicilioCodigo }}</span>
+            </td>
+            <td><span class="pildora" [class]="'pildora est-' + plan.estado">{{ etiquetaEstado(plan.estado) }}</span></td>
+            <td class="acciones-fila">
+              <!-- Un plan con marcación no se puede editar ni borrar (la API lo rechazaría con 409): se desactivan los botones -->
+              <button class="btn btn-chico" [disabled]="plan.tieneMarcaciones" (click)="abrirEditar(plan)"
+                [title]="plan.tieneMarcaciones ? 'Ya tiene una marcación registrada' : 'Editar'">Editar</button>
+              <button class="btn btn-chico btn-peligro" [disabled]="plan.tieneMarcaciones" (click)="porEliminar.set(plan)"
+                [title]="plan.tieneMarcaciones ? 'Ya tiene una marcación registrada' : 'Eliminar'">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vacio">{{ cargando() ? 'Cargando…' : 'No hay asignaciones en ese rango de fechas.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (datos(); as d) {
+    <footer class="pie">
+      <span>{{ d.totalRegistros }} asignaciones</span>
+      <div class="paginacion">
+        <button class="btn btn-chico" [disabled]="d.pagina <= 1 || cargando()" (click)="cargar(d.pagina - 1)">Anterior</button>
+        <span>Página {{ d.pagina }} de {{ d.totalPaginas || 1 }}</span>
+        <button class="btn btn-chico" [disabled]="d.pagina >= d.totalPaginas || cargando()" (click)="cargar(d.pagina + 1)">Siguiente</button>
+      </div>
+    </footer>
+  }
+</section>
+
+<!-- ============ Nueva asignación ============ -->
+@if (nuevaAbierta()) {
+  <div class="fondo-modal" (mousedown)="nuevaAbierta.set(false)">
+    <div class="modal vidrio-denso" role="dialog" aria-modal="true" aria-label="Nueva asignación" (mousedown)="$event.stopPropagation()">
+      <h2>Nueva asignación</h2>
+
+      <div class="segmentado" role="group" aria-label="Tipo de asignación">
+        <button type="button" [attr.aria-pressed]="modo() === 'dia'" (click)="modo.set('dia'); invalidarVistaPrevia()">Un día</button>
+        <button type="button" [attr.aria-pressed]="modo() === 'rango'" (click)="modo.set('rango'); invalidarVistaPrevia()">Rango de fechas</button>
+      </div>
+
+      <div class="formulario">
+        <label class="campo">
+          <span>Técnico</span>
+          <select class="input" name="m" [(ngModel)]="fTecnico" (ngModelChange)="invalidarVistaPrevia()">
+            <option value="">Elige…</option>
+            @for (m of tecnicos(); track m.id) {
+              <option [value]="m.username">{{ m.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span>Domicilio</span>
+          <select class="input" name="l" [(ngModel)]="fDomicilio" (ngModelChange)="invalidarVistaPrevia()">
+            <option [ngValue]="null">Elige…</option>
+            @for (l of domicilios(); track l.id) {
+              <option [ngValue]="l.id">{{ l.nombre }} · {{ l.codigo }}</option>
+            }
+          </select>
+        </label>
+
+        @if (modo() === 'dia') {
+          <label class="campo">
+            <span>Fecha</span>
+            <input class="input" type="date" name="f" [(ngModel)]="fFecha" />
+          </label>
+        } @else {
+          <div class="fila-2">
+            <label class="campo">
+              <span>Desde</span>
+              <input class="input" type="date" name="i" [(ngModel)]="fInicio" (ngModelChange)="invalidarVistaPrevia()" />
+            </label>
+            <label class="campo">
+              <span>Hasta</span>
+              <input class="input" type="date" name="e" [(ngModel)]="fFin" (ngModelChange)="invalidarVistaPrevia()" />
+            </label>
+          </div>
+          <p class="ayuda">El mismo domicilio se asigna al mismo técnico todos los días del rango (máximo 366).</p>
+
+          <!-- Vista previa: lo que PASARÍA, sin haber escrito nada todavía -->
+          @if (vistaPrevia(); as v) {
+            <div class="previa">
+              <p><b>{{ v.fechasACrear.length }}</b> {{ v.fechasACrear.length === 1 ? 'día se creará' : 'días se crearán' }}
+                @if (v.fechasACrear.length) { <span class="suave">({{ fechaCorta(v.fechasACrear[0]) }} … {{ fechaCorta(v.fechasACrear[v.fechasACrear.length - 1]) }})</span> }
+              </p>
+              @if (v.fechasConflicto.length) {
+                <p class="conflictos"><b>{{ v.fechasConflicto.length }}</b> {{ v.fechasConflicto.length === 1 ? 'día se omitirá' : 'días se omitirán' }}: ese domicilio ya está asignado.</p>
+                <ul>
+                  @for (c of v.fechasConflicto; track c.fecha) {
+                    <li>{{ fechaCorta(c.fecha) }} · ya lo tiene {{ c.tecnico }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        }
+
+        @if (errorVentana()) {
+          <p class="error-texto" role="alert">{{ errorVentana() }}</p>
+        }
+      </div>
+
+      <div class="acciones">
+        <button class="btn" (click)="nuevaAbierta.set(false)">Cancelar</button>
+        @if (modo() === 'dia') {
+          <button class="btn btn-primario" [disabled]="!formularioCompleto || guardando()" (click)="crearUnDia()">Crear</button>
+        } @else if (!vistaPrevia()) {
+          <button class="btn btn-oscuro" [disabled]="!formularioCompleto || guardando()" (click)="verVistaPrevia()">Ver vista previa</button>
+        } @else {
+          <button class="btn btn-primario" [disabled]="!vistaPrevia()!.fechasACrear.length || guardando()" (click)="confirmarRango()">
+            Confirmar y crear {{ vistaPrevia()!.fechasACrear.length }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============ Editar ============ -->
+@if (editando(); as plan) {
+  <div class="fondo-modal" (mousedown)="editando.set(null)">
+    <div class="modal vidrio-denso" role="dialog" aria-modal="true" aria-label="Editar asignación" (mousedown)="$event.stopPropagation()">
+      <h2>Editar asignación</h2>
+      <div class="formulario">
+        <label class="campo">
+          <span>Técnico</span>
+          <select class="input" name="em" [(ngModel)]="eTecnico">
+            @for (m of tecnicos(); track m.id) {
+              <option [value]="m.username">{{ m.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Domicilio</span>
+          <select class="input" name="el" [(ngModel)]="eDomicilio">
+            @for (l of domicilios(); track l.id) {
+              <option [ngValue]="l.id">{{ l.nombre }} · {{ l.codigo }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Fecha</span>
+          <input class="input" type="date" name="ef" [(ngModel)]="eFecha" />
+        </label>
+        @if (errorVentana()) {
+          <p class="error-texto" role="alert">{{ errorVentana() }}</p>
+        }
+      </div>
+      <div class="acciones">
+        <button class="btn" (click)="editando.set(null)">Cancelar</button>
+        <button class="btn btn-primario" [disabled]="guardando() || !eFecha()" (click)="guardarEdicion()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============ Confirmar eliminación ============ -->
+@if (porEliminar(); as plan) {
+  <div class="fondo-modal" (mousedown)="porEliminar.set(null)">
+    <div class="modal vidrio-denso" role="alertdialog" aria-modal="true" aria-label="Eliminar asignación" (mousedown)="$event.stopPropagation()">
+      <h2>¿Eliminar esta asignación?</h2>
+      <p>{{ plan.domicilioNombre }} · {{ plan.tecnicoNombre }} · {{ fechaCorta(plan.fechaPlaneada) }}</p>
+      <div class="acciones">
+        <button class="btn" (click)="porEliminar.set(null)">Cancelar</button>
+        <button class="btn btn-peligro" [disabled]="guardando()" (click)="eliminar()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+}

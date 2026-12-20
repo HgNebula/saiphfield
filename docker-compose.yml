@@ -1,0 +1,37 @@
+# Todo el sistema con un comando (SQL Server + API + web):
+#   cp .env.example .env     (y cambiar los dos valores)
+#   docker compose up --build
+#   -> http://localhost:8080   (usuarios de demostración: coordinador/coordinador1234 y tecnico_test/test1234)
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Define SA_PASSWORD en el archivo .env (mínimo 8 caracteres, con mayúsculas, minúsculas y números)}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      sql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__SaiphField: "Server=sql;Database=SaiphFieldDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Clave: ${JWT_CLAVE:?Define JWT_CLAVE en el archivo .env (texto aleatorio de más de 32 caracteres)}
+      Base__MigrarAlIniciar: "true"     # crea la base y aplica los scripts SQL al iniciar
+      Base__SembrarDatosDemo: "true"    # usuarios y domicilios INVENTADOS para la demostración; en producción real, "false"
+    volumes:
+      - fotos:/app/App_Data
+
+volumes:
+  sqldata:
+  fotos:
